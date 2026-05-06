@@ -56,7 +56,6 @@ def print_tasks(tasks) -> None:
         print(colored("err", Fore.YELLOW))
         return
 
-    # Header
     header = (
         f"{'ID':<4} {'STATUS':<12} {'PRIORITY':<16} {'DEADLINE':<22} NAME"
     )
