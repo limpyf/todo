@@ -1,13 +1,18 @@
 from datetime import datetime
-
-from sympy.simplify.hyperexpand import try_lerchphi
+from typing import Optional
 
 PRIORITY_ORDER = {"high": 0, "medium": 1, "low": 2}
 
 
 class Task:
-    def __init__(self, id: int, title: str, priority: str = "medium",
-        due: str | None = None, done: bool = False, created_at: str | None = None,
+    def __init__(
+        self,
+        id: int,
+        title: str,
+        priority: str = "medium",
+        due: Optional[str] = None,
+        done: bool = False,
+        created_at: Optional[str] = None,
     ):
         self.id = id
         self.title = title
@@ -27,28 +32,28 @@ class Task:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> Task:
+    def from_dict(cls, data: dict) -> "Task":
         return cls(
             id=data["id"],
             title=data["title"],
             priority=data.get("priority", "medium"),
             due=data.get("due"),
-            done=data.get("done"),
+            done=data.get("done", False),
             created_at=data.get("created_at"),
         )
 
     @property
-    def due_date(self) -> datetime | None:
-        if self.due:
-            try:
-                return datetime.strptime(self.due, "%Y-%m-%d")
-            except ValueError:
-                return None
-        return None
+    def due_date(self) -> Optional[datetime]:
+        if not self.due:
+            return None
+        try:
+            return datetime.strptime(self.due, "%Y-%m-%d")
+        except ValueError:
+            return None
 
     @property
     def is_overdue(self) -> bool:
-        if self.due and not self.done:
+        if self.due_date and not self.done:
             return self.due_date.date() < datetime.now().date()
         return False
 

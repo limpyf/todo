@@ -15,9 +15,9 @@ except ImportError:
 
 
 PRIORITY_COLOR = {
-    "high":   Fore.RED,
+    "high": Fore.RED,
     "medium": Fore.YELLOW,
-    "low":    Fore.GREEN,
+    "low": Fore.GREEN,
 }
 
 PRIORITY_ICON = {"high": "🔴", "medium": "🟡", "low": "🟢"}
@@ -26,66 +26,65 @@ PRIORITY_ICON = {"high": "🔴", "medium": "🟡", "low": "🟢"}
 def colored(text: str, color: str) -> str:
     return f"{color}{text}{Style.RESET_ALL}" if COLOR else text
 
+
 def fmt_priority(priority: str) -> str:
     icon = PRIORITY_ICON.get(priority, "⚪")
     label = priority.upper().ljust(6)
     return f"{icon} {colored(label, PRIORITY_COLOR.get(priority, ''))}"
 
+
 def fmt_status(done: bool) -> str:
-    return colored("✅ DONE   ", Fore.CYAN) if done else colored("⏳ PENDING", Fore.WHITE)
+    return colored("DONE", Fore.CYAN) if done else colored("PENDING", Fore.WHITE)
+
 
 def fmt_due(due: str | None, is_overdue: bool) -> str:
     if not due:
-        return colored("—", Fore.WHITE)
-    label = due
+        return "-"
+
     if is_overdue:
-        return colored(f"{label}", Fore.RED)
+        return colored(due, Fore.RED)
+
     try:
         days_left = (datetime.strptime(due, "%Y-%m-%d").date() - datetime.now().date()).days
         if days_left == 0:
-            return colored(f"🔔 {label} (today!)", Fore.YELLOW)
+            return colored(f"{due} (today)", Fore.YELLOW)
         if days_left == 1:
-            return colored(f"🔔 {label} (tomorrow)", Fore.YELLOW)
+            return colored(f"{due} (tomorrow)", Fore.YELLOW)
     except ValueError:
         pass
-    return colored(label, Fore.WHITE)
+
+    return due
 
 
 def print_tasks(tasks) -> None:
     if not tasks:
-        print(colored("err", Fore.YELLOW))
+        print("No tasks found")
         return
 
-    # Header
-    header = (
-        f"{'ID':<4} {'STATUS':<12} {'PRIORITY':<16} {'DEADLINE':<22} NAME"
-    )
-    sep = "─" * 80
-    print(colored(sep, Fore.WHITE))
-    print(colored(header, Fore.WHITE + (Style.BRIGHT if COLOR else "")))
-    print(colored(sep, Fore.WHITE))
+    header = f"{'ID':<4} {'STATUS':<10} {'PRIORITY':<14} {'DEADLINE':<18} TITLE"
+    print(header)
+    print("-" * 70)
 
     for t in tasks:
-        row = (
-            f"{colored(str(t.id).ljust(4), Fore.MAGENTA)}"
-            f" {fmt_status(t.done):<12}"
-            f" {fmt_priority(t.priority):<16}"
-            f" {fmt_due(t.due, t.is_overdue):<22}"
-            f" {t.title}"
+        print(
+            f"{str(t.id):<4} "
+            f"{fmt_status(t.done):<10} "
+            f"{fmt_priority(t.priority):<14} "
+            f"{fmt_due(t.due, t.is_overdue):<18} "
+            f"{t.title}"
         )
-        print(row)
 
-    print(colored(sep, Fore.WHITE))
-    print(colored(f"  Result: {len(tasks)} tasks", Fore.WHITE))
+    print("-" * 70)
+    print(f"Total: {len(tasks)} tasks")
 
 
 def print_success(msg: str) -> None:
-    print(colored(f"✅  {msg}", Fore.GREEN))
+    print(colored(f"[OK] {msg}", Fore.GREEN))
 
 
 def print_error(msg: str) -> None:
-    print(colored(f"❌  {msg}", Fore.RED))
+    print(colored(f"[ERROR] {msg}", Fore.RED))
 
 
 def print_info(msg: str) -> None:
-    print(colored(f"ℹ️   {msg}", Fore.CYAN))
+    print(colored(f"[INFO] {msg}", Fore.CYAN))
