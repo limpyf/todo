@@ -21,6 +21,7 @@ python main.py delete 1
 ## Installation
 
 ```bash
-git clone https://github.com/limpyf/todo-cli.git
-cd todo-cli
+git clone https://github.com/limpyf/todo.git
+cd todo
 pip install -r requirements.txt
+```
